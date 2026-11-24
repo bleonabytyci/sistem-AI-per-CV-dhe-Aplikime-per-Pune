@@ -1,0 +1,69 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CareerAI - Platforma për Punësim{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    {% block navbar %}
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">✦</span>
+                CareerAI
+            </a>
+
+            <nav class="nav-links">
+                <a href="/">Ballina</a>
+                <a href="#about">Rreth nesh</a>
+                <a href="#how-it-works">Si funksionon</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="{% url 'candidate_login' %}" class="btn btn-outline">
+                    Kyçu si kandidat
+                </a>
+
+                <a href="{% url 'candidate_register' %}" class="btn btn-primary">
+                    Regjistrohu si kandidat
+                </a>
+
+                <a href="{% url 'company_login' %}" class="btn btn-outline">
+                    Kyçu si kompani
+                </a>
+
+                <a href="{% url 'company_register' %}" class="btn btn-primary">
+                    Regjistrohu si kompani
+                </a>
+            </div>
+        </div>
+    </header>
+    {% endblock %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    {% block footer %}
+    <footer class="footer">
+        <div class="container">
+            <h3>CareerAI</h3>
+            <p>Teknologjia që lidh talentin me mundësitë.</p>
+
+            <p class="copyright">
+                © 2026 CareerAI. Të gjitha të drejtat e rezervuara.
+            </p>
+        </div>
+    </footer>
+    {% endblock %}
+
+</body>
+</html>

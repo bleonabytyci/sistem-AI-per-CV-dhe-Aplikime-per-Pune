@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Regjistro kompaninë | CareerAI{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-card register-card">
+
+        <div class="auth-brand">
+            <h2>Career<span>AI</span></h2>
+            <p>Platforma inteligjente për karrierën</p>
+        </div>
+
+        <div class="auth-heading">
+            <span class="auth-label">COMPANY PORTAL</span>
+
+            <h1>Krijo llogarinë e kompanisë</h1>
+
+            <p>
+                Regjistro kompaninë tënde dhe fillo të gjesh
+                kandidatë të përshtatshëm për pozitat e hapura.
+            </p>
+        </div>
+
+        {% if messages %}
+            <div class="auth-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="auth-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="auth-error">{{ error }}</small>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="auth-submit">
+                Regjistro kompaninë
+            </button>
+
+        </form>
+
+        <div class="auth-register">
+            Ke tashmë llogari?
+            <a href="{% url 'company_login' %}">
+                Kyçu këtu
+            </a>
+        </div>
+
+        <a href="{% url 'home' %}" class="auth-back">
+            ← Kthehu në faqen kryesore
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

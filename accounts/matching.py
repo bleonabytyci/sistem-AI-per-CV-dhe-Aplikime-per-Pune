@@ -1,3 +1,4 @@
+
 from .models import Job, JobMatch
 
 
@@ -26,6 +27,7 @@ def calculate_job_matches(candidate):
             required_skills
         )
 
+        # Prano edhe perputhjet e pjesshme.
         if not matched_skills:
             continue
 
@@ -33,7 +35,7 @@ def calculate_job_matches(candidate):
             len(matched_skills) / len(required_skills)
         ) * 100
 
-        job_match, created = JobMatch.objects.update_or_create(
+        job_match, created = JobMatch.objects.get_or_create(
             candidate=candidate,
             job=job,
             defaults={
@@ -41,6 +43,19 @@ def calculate_job_matches(candidate):
                 'matched_skills': sorted(matched_skills),
             }
         )
+
+        if not created:
+            job_match.match_percentage = round(
+                match_percentage, 2
+            )
+            job_match.matched_skills = sorted(matched_skills)
+
+            job_match.save(
+                update_fields=[
+                    'match_percentage',
+                    'matched_skills'
+                ]
+            )
 
         matches.append(job_match)
 

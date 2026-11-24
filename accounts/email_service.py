@@ -8,29 +8,56 @@ import requests
 
 from django.utils import timezone
 
+from .models import JobMatchDelivery
 
-def send_cv_to_company(job_match, cv):
-    api_key = os.getenv('BREVO_API_KEY')
-    sender_email = os.getenv('BREVO_SENDER_EMAIL')
-    sender_name = os.getenv(
-        'BREVO_SENDER_NAME',
-        'CV AI System'
-    )
 
-    company = job_match.job.company
+def send_match_email(delivery):
+    """
+    Dergon automatikisht CV-ne te kompania
+    kur CareerAI identifikon nje perputhje.
+    Cdo CV dergohet vecmas per secilen pozite.
+    """
+
+    if delivery.delivery_status == 'sent':
+        return True
+
+    match = delivery.match
+    cv = delivery.cv
+
+    candidate = match.candidate
+    job = match.job
+    company = job.company
+
     recipient_email = company.user.email
 
-    if not api_key or not sender_email or not recipient_email:
-        print("BREVO ERROR: Mungon API Key ose adresa e emailit.")
+    api_key = os.getenv('BREVO_API_KEY')
+    sender_email = os.getenv('BREVO_SENDER_EMAIL')
+    sender_name = os.getenv('BREVO_SENDER_NAME', 'CareerAI')
 
-        job_match.delivery_status = 'failed'
-        job_match.save(update_fields=['delivery_status'])
+    if not cv or not cv.file:
+        print("EMAIL ERROR: CV-ja nuk ekziston.")
+
+        delivery.delivery_status = 'failed'
+        delivery.save(update_fields=['delivery_status'])
+
+        match.delivery_status = 'failed'
+        match.save(update_fields=['delivery_status'])
+
+        return False
+
+    if not api_key or not sender_email or not recipient_email:
+        print("BREVO ERROR: Mungojne te dhenat e emailit.")
+
+        delivery.delivery_status = 'failed'
+        delivery.save(update_fields=['delivery_status'])
+
+        match.delivery_status = 'failed'
+        match.save(update_fields=['delivery_status'])
+
         return False
 
     try:
-        file_path = Path(cv.file.name)
-        file_name = file_path.name
-
+        file_name = Path(cv.file.name).name
         mime_type, _ = mimetypes.guess_type(file_name)
 
         with cv.file.open('rb') as file:
@@ -39,6 +66,8 @@ def send_cv_to_company(job_match, cv):
         encoded_file = base64.b64encode(
             file_content
         ).decode('utf-8')
+
+        matched_skills = match.matched_skills or []
 
         payload = {
             'sender': {
@@ -51,19 +80,21 @@ def send_cv_to_company(job_match, cv):
                     'name': company.company_name,
                 }
             ],
-            'subject': (
-                f"CV e re per poziten: {job_match.job.title}"
-            ),
+            'subject': f'CV e re per poziten: {job.title}',
             'textContent': (
-                f"Pershendetje {company.company_name},\n\n"
-                f"Ju keni pranuar nje CV te re per poziten "
-                f"{job_match.job.title}.\n\n"
-                f"Kandidati: {job_match.candidate.full_name}\n"
-                f"Perputhja: {job_match.match_percentage}%\n"
-                f"Aftesite e perbashketa: "
-                f"{', '.join(job_match.matched_skills)}\n\n"
-                f"CV-ja eshte bashkengjitur ne kete email.\n\n"
-                f"CV AI System"
+                f'Pershendetje {company.company_name},\n\n'
+                f'CareerAI ka identifikuar nje perputhje '
+                f'midis profilit te nje kandidati dhe '
+                f'pozites suaj: {job.title}.\n\n'
+                f'Kandidati: {candidate.full_name}\n'
+                f'Perputhja: {match.match_percentage}%\n'
+                f'Aftesite e perbashketa: '
+                f'{", ".join(matched_skills)}\n\n'
+                f'CV-ja e kandidatit eshte bashkengjitur '
+                f'ne kete email per shqyrtim.\n\n'
+                f'Ky email eshte derguar automatikisht '
+                f'nga sistemi CareerAI.\n\n'
+                f'CareerAI'
             ),
             'attachment': [
                 {
@@ -89,29 +120,43 @@ def send_cv_to_company(job_match, cv):
 
         response.raise_for_status()
 
-        job_match.delivery_status = 'sent'
-        job_match.sent_at = timezone.now()
-        job_match.save(
+        delivery.delivery_status = 'sent'
+        delivery.sent_at = timezone.now()
+        delivery.save(
             update_fields=['delivery_status', 'sent_at']
         )
 
-        print("BREVO SUCCESS:", response.status_code)
+        match.delivery_status = 'sent'
+        match.sent_at = timezone.now()
+        match.save(
+            update_fields=['delivery_status', 'sent_at']
+        )
+
+        print('BREVO SUCCESS:', response.status_code)
 
         return True
 
     except requests.RequestException as error:
-        print("BREVO ERROR:", error)
+        print('BREVO ERROR:', error)
 
         if error.response is not None:
-            print("BREVO RESPONSE:", error.response.text)
+            print('BREVO RESPONSE:', error.response.text)
 
-        job_match.delivery_status = 'failed'
-        job_match.save(update_fields=['delivery_status'])
+        delivery.delivery_status = 'failed'
+        delivery.save(update_fields=['delivery_status'])
+
+        match.delivery_status = 'failed'
+        match.save(update_fields=['delivery_status'])
+
         return False
 
     except Exception as error:
-        print("EMAIL ERROR:", error)
+        print('EMAIL ERROR:', error)
 
-        job_match.delivery_status = 'failed'
-        job_match.save(update_fields=['delivery_status'])
+        delivery.delivery_status = 'failed'
+        delivery.save(update_fields=['delivery_status'])
+
+        match.delivery_status = 'failed'
+        match.save(update_fields=['delivery_status'])
+
         return False

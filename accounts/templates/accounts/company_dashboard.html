@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block title %}Dashboard i Kompanisë | CareerAI{% endblock %}
+
+{% block content %}
+
+<div class="company-dashboard">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <h2>Career<span>AI</span></h2>
+            <p>Company Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'company_dashboard' %}" class="active">
+                Dashboard
+            </a>
+            <a href="#jobs">Vendet e punës</a>
+            <a href="#company-info">Profili i kompanisë</a>
+            <a href="{% url 'company_create_job' %}">Publiko vend pune</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'logout' %}">Dil nga llogaria</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="dashboard-label">COMPANY DASHBOARD</p>
+                <h1>Mirë se erdhe, {{ company.company_name }}!</h1>
+                <p>Menaxho vendet e punës dhe aktivitetin e kompanisë.</p>
+            </div>
+
+            <a href="{% url 'company_create_job' %}" class="dashboard-primary-btn">
+                + Publiko vend pune
+            </a>
+        </header>
+
+        <section class="dashboard-stats">
+
+            <div class="stat-card">
+                <p>Vendet e publikuara</p>
+                <h2>{{ jobs|length }}</h2>
+                <span>Gjithsej pozita</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Vendet aktive</p>
+                <h2>{{ jobs|length }}</h2>
+                <span>Pozita në listë</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Profili i kompanisë</p>
+                <h2>Aktiv</h2>
+                <span>{{ company.location }}</span>
+            </div>
+
+        </section>
+
+        <section class="dashboard-section" id="jobs">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Vendet e mia të punës</h2>
+                    <p>Menaxho pozitat që kompania jote ka publikuar.</p>
+                </div>
+
+                <a href="{% url 'company_create_job' %}" class="dashboard-secondary-btn">
+                    + Shto pozitë
+                </a>
+            </div>
+
+            {% if jobs %}
+                <div class="job-list">
+
+                    {% for job in jobs %}
+                        <article class="job-card">
+
+                            <div class="job-card-top">
+                                <div>
+                                    <h3>{{ job.title }}</h3>
+                                    <p class="job-location">{{ job.location }}</p>
+                                </div>
+
+                                {% if job.is_active %}
+                                    <span class="status-badge active">Aktiv</span>
+                                {% else %}
+                                    <span class="status-badge inactive">Joaktiv</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="job-description">
+                                {{ job.description }}
+                            </p>
+
+                            <div class="job-details">
+                                <span>{{ job.employment_type }}</span>
+                            </div>
+
+                            <div class="job-skills">
+                                <h4>Aftësitë e kërkuara</h4>
+
+                                <div class="skill-list">
+                                    {% for requirement in job.requirements.all %}
+                                        <span class="skill-tag">
+                                            {{ requirement.skill_name }}
+                                        </span>
+                                    {% empty %}
+                                        <p>Nuk janë përcaktuar aftësitë.</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                        </article>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <div class="empty-jobs">
+                    <h3>Ende nuk ke publikuar vende pune</h3>
+                    <p>Publiko pozitën tënde të parë dhe fillo të gjesh kandidatë.</p>
+                    <a href="{% url 'company_create_job' %}" class="dashboard-primary-btn">
+                        Publiko vendin e parë
+                    </a>
+                </div>
+            {% endif %}
+
+        </section>
+
+        <section class="dashboard-section company-info" id="company-info">
+            <div class="section-heading">
+                <div>
+                    <h2>Të dhënat e kompanisë</h2>
+                    <p>Informacionet e profilit të kompanisë.</p>
+                </div>
+            </div>
+
+            <div class="company-info-grid">
+                <div>
+                    <span>Emri i kompanisë</span>
+                    <strong>{{ company.company_name }}</strong>
+                </div>
+
+                <div>
+                    <span>Email</span>
+                    <strong>{{ request.user.email }}</strong>
+                </div>
+
+                <div>
+                    <span>Lokacioni</span>
+                    <strong>{{ company.location }}</strong>
+                </div>
+
+                <div>
+                    <span>Përshkrimi</span>
+                    <strong>{{ company.description|default:"Nuk është shtuar ende." }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>© 2026 CareerAI. Të gjitha të drejtat e rezervuara.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+{% endblock %}

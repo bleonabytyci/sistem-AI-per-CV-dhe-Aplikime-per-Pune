@@ -1,29 +1,87 @@
-<!DOCTYPE html>
-<html lang="sq">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ngarko CV-në</title>
-</head>
-<body>
 
-    <h1>Ngarko CV-në tënde</h1>
+{% extends 'base.html' %}
 
-    <p>Zgjedhe CV-në në format PDF ose DOCX.</p>
+{% block title %}Ngarko CV-në | CareerAI{% endblock %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+{% block content %}
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
+<section class="upload-page">
+    <div class="upload-container">
 
-        {{ form.as_p }}
+        <div class="upload-heading">
+            <span class="upload-badge">✦ CAREERAI CV ANALYSIS</span>
+            <h1>Ngarko CV-në tënde</h1>
+            <p>
+                Lejo inteligjencën artificiale të analizojë CV-në tënde,
+                të identifikojë aftësitë dhe të gjejë mundësi pune.
+            </p>
+        </div>
 
-        <button type="submit">Ngarko CV-në</button>
-    </form>
+        <div class="upload-card">
 
-</body>
-</html>
+            <div class="upload-icon">📄</div>
+
+            <h2>CV-ja jote, mundësi të reja</h2>
+
+            <p class="upload-description">
+                Zgjedhe dokumentin tënd dhe CareerAI do të fillojë
+                analizimin automatik të përmbajtjes.
+            </p>
+
+            {% if messages %}
+                <div class="upload-messages">
+                    {% for message in messages %}
+                        <p class="{{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data"
+                  class="upload-form">
+
+                {% csrf_token %}
+
+                <div class="upload-file-area">
+                    <span class="upload-file-icon">⬆</span>
+                    <h3>Zgjedhe CV-në tënde</h3>
+                    <p>Ngarko dokumentin nga pajisja jote.</p>
+
+                    {{ form.as_p }}
+
+                    <span class="upload-formats">
+                        Formatet e lejuara: PDF dhe DOCX
+                    </span>
+                </div>
+
+                <button type="submit" class="upload-submit">
+                    Analizo CV-në →
+                </button>
+
+            </form>
+
+            <div class="upload-security">
+                <span>🔒</span>
+                Dokumenti yt përdoret për analizimin e profilit profesional.
+            </div>
+
+        </div>
+
+        <div class="upload-benefits">
+            <div>
+                <span>✦</span>
+                <strong>Analizë automatike</strong>
+            </div>
+            <div>
+                <span>✓</span>
+                <strong>Identifikim i aftësive</strong>
+            </div>
+            <div>
+                <span>↗</span>
+                <strong>Përputhje me punë</strong>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

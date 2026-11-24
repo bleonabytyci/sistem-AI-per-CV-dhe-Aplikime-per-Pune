@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Regjistrohu si kandidat | CareerAI{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-card register-card">
+
+        <div class="auth-brand">
+            <h2>Career<span>AI</span></h2>
+            <p>Platforma inteligjente për karrierën tënde</p>
+        </div>
+
+        <div class="auth-heading">
+            <span class="auth-label">CANDIDATE PORTAL</span>
+
+            <h1>Krijo llogarinë tënde</h1>
+
+            <p>
+                Bashkohu me CareerAI dhe zbulo mundësi të reja
+                për zhvillimin e karrierës.
+            </p>
+        </div>
+
+        {% if messages %}
+            <div class="auth-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="auth-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="auth-error">{{ error }}</small>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="auth-submit">
+                Krijo llogarinë
+            </button>
+
+        </form>
+
+        <div class="auth-register">
+            Ke tashmë llogari?
+            <a href="{% url 'candidate_login' %}">
+                Kyçu këtu
+            </a>
+        </div>
+
+        <a href="{% url 'home' %}" class="auth-back">
+            ← Kthehu në faqen kryesore
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

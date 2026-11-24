@@ -1,0 +1,303 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard i Kandidatit | CareerAI{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+
+<div class="candidate-dashboard">
+
+    <aside class="candidate-sidebar">
+
+        <div class="candidate-sidebar-brand">
+            <h2>Career<span>AI</span></h2>
+            <p>Candidate Portal</p>
+        </div>
+
+        <nav class="candidate-sidebar-nav">
+            <a href="{% url 'candidate_dashboard' %}" class="active">
+                Dashboard
+            </a>
+
+            <a href="#candidate-profile">
+                Profili im
+            </a>
+
+            <a href="#candidate-cv">
+                CV-ja ime
+            </a>
+
+            <a href="#candidate-matches">
+                Vendet e punës
+            </a>
+
+            <a href="#candidate-notifications">
+                Njoftimet
+            </a>
+        </nav>
+
+        <div class="candidate-sidebar-bottom">
+            <a href="{% url 'logout' %}">Dil nga llogaria</a>
+        </div>
+
+    </aside>
+
+    <main class="candidate-main">
+
+        <header class="candidate-header">
+            <div>
+                <p class="candidate-label">CANDIDATE PORTAL</p>
+
+                <h1>Mirë se erdhe, {{ candidate.full_name }}!</h1>
+
+                <p>
+                    Ndiq profilin tënd dhe zbulo mundësitë e reja
+                    të punës që përputhen me aftësitë e tua.
+                </p>
+            </div>
+
+            <a href="{% url 'upload_cv' %}" class="candidate-upload-btn">
+                Ngarko CV
+            </a>
+        </header>
+
+        <section class="candidate-stats">
+
+            <div class="candidate-stat-card">
+                <p>CV të ngarkuara</p>
+                <h2>{{ total_cvs }}</h2>
+                <span>Dokumentet e profilit</span>
+            </div>
+
+            <div class="candidate-stat-card">
+                <p>Përputhje të gjetura</p>
+                <h2>{{ total_matches }}</h2>
+                <span>Mundësi të përshtatshme pune</span>
+            </div>
+
+            <div class="candidate-stat-card">
+                <p>Aftësitë e tua</p>
+                <h2>{{ candidate.skills|default:"0" }}</h2>
+                <span>Aftësitë e identifikuara</span>
+            </div>
+
+        </section>
+
+        <section class="candidate-section" id="candidate-profile">
+
+            <div class="candidate-section-heading">
+                <div>
+                    <h2>Profili im</h2>
+                    <p>Të dhënat e profilit tënd profesional.</p>
+                </div>
+            </div>
+
+            <div class="candidate-profile-card">
+
+                <div class="candidate-profile-avatar">
+                    {{ candidate.full_name|first|upper }}
+                </div>
+
+                <div class="candidate-profile-info">
+                    <h3>{{ candidate.full_name }}</h3>
+                    <p>{{ candidate.profession }}</p>
+
+                    <div class="candidate-profile-details">
+                        <span>{{ candidate.experience_years }} vite përvojë</span>
+
+                        {% if candidate.education %}
+                            <span>{{ candidate.education }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="candidate-section" id="candidate-cv">
+
+            <div class="candidate-section-heading">
+                <div>
+                    <h2>CV-ja ime</h2>
+                    <p>Dokumentet e ngarkuara dhe të analizuara nga CareerAI.</p>
+                </div>
+
+                <a href="{% url 'upload_cv' %}" class="candidate-text-link">
+                    Ngarko CV të re
+                </a>
+            </div>
+
+            <div class="candidate-content-card">
+
+                {% for cv in cvs %}
+                    <div class="candidate-cv-item">
+
+                        <div class="candidate-cv-icon">
+                            PDF
+                        </div>
+
+                        <div class="candidate-cv-info">
+                            <h3>{{ cv.file.name }}</h3>
+                            <p>
+                                Ngarkuar më {{ cv.uploaded_at|date:"d.m.Y" }}
+                            </p>
+                        </div>
+
+                        <a href="{{ cv.file.url }}" target="_blank">
+                            Shiko CV-në
+                        </a>
+
+                    </div>
+                {% empty %}
+                    <div class="candidate-empty">
+                        <h3>Nuk ke ngarkuar ende CV</h3>
+                        <p>
+                            Ngarko CV-në tënde që CareerAI të analizojë
+                            aftësitë dhe të gjejë mundësi të përshtatshme pune.
+                        </p>
+
+                        <a href="{% url 'upload_cv' %}" class="candidate-upload-btn">
+                            Ngarko CV tani
+                        </a>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section class="candidate-section" id="candidate-matches">
+
+            <div class="candidate-section-heading">
+                <div>
+                    <h2>Vendet e punës për ty</h2>
+                    <p>Përputhjet e krijuara nga analiza e aftësive të tua.</p>
+                </div>
+            </div>
+
+            <div class="candidate-jobs-list">
+
+                {% for match in matches %}
+
+                    <article class="candidate-job-card">
+
+                        <div class="candidate-job-top">
+                            <div>
+                                <h3>{{ match.job.title }}</h3>
+                                <p>{{ match.job.company.company_name }}</p>
+                            </div>
+
+                            <div class="candidate-match-percentage">
+                                {{ match.match_percentage }}%
+                                <span>Përputhje</span>
+                            </div>
+                        </div>
+
+                        <div class="candidate-job-details">
+                            <span>{{ match.job.location }}</span>
+                            <span>{{ match.job.employment_type }}</span>
+                        </div>
+
+                        <p class="candidate-job-description">
+                            {{ match.job.description|truncatewords:30 }}
+                        </p>
+
+                        <div class="candidate-matched-skills">
+                            <strong>Aftësitë e përputhura:</strong>
+
+                            {% for skill in match.matched_skills %}
+                                <span>{{ skill }}</span>
+                            {% empty %}
+                                <span>Nuk ka aftësi të regjistruara.</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="candidate-job-footer">
+
+                            <span>
+                                {% if match.delivery_status == 'sent' %}
+                                    CV-ja iu dërgua kompanisë
+                                {% elif match.delivery_status == 'failed' %}
+                                    Dërgimi i CV-së dështoi
+                                {% else %}
+                                    Përputhje e identifikuar
+                                {% endif %}
+                            </span>
+
+                            <small>
+                                {{ match.created_at|date:"d.m.Y" }}
+                            </small>
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="candidate-empty">
+                        <h3>Nuk u gjetën ende përputhje</h3>
+                        <p>
+                            Ngarko ose përditëso CV-në që sistemi
+                            të analizojë aftësitë e tua dhe të kërkojë
+                            vende pune të përshtatshme.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section class="candidate-section" id="candidate-notifications">
+
+            <div class="candidate-section-heading">
+                <div>
+                    <h2>Njoftimet e fundit</h2>
+                    <p>Informacionet më të fundit nga CareerAI.</p>
+                </div>
+            </div>
+
+            <div class="candidate-content-card">
+
+                {% for notification in notifications %}
+
+                    <div class="candidate-notification-item">
+                        <div>
+                            <h3>{{ notification.title }}</h3>
+                            <p>{{ notification.message }}</p>
+                            <small>
+                                {{ notification.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+
+                        {% if not notification.is_read %}
+                            <span class="candidate-new-label">E re</span>
+                        {% endif %}
+                    </div>
+
+                {% empty %}
+
+                    <div class="candidate-empty">
+                        <p>Nuk ke njoftime të reja.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <footer class="candidate-footer">
+            <p>© 2026 CareerAI. Të gjitha të drejtat e rezervuara.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,141 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Publiko vend pune | CareerAI{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+
+<div class="company-dashboard">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <h2>Career<span>AI</span></h2>
+            <p>Company Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'company_dashboard' %}">
+                Dashboard
+            </a>
+            <a href="{% url 'company_dashboard' %}#jobs">
+                Vendet e punës
+            </a>
+            <a href="{% url 'company_dashboard' %}#company-info">
+                Profili i kompanisë
+            </a>
+            <a href="{% url 'company_create_job' %}" class="active">
+                Publiko vend pune
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'logout' %}">Dil nga llogaria</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="dashboard-label">COMPANY PORTAL</p>
+                <h1>Publiko vend pune</h1>
+                <p>
+                    Krijo një pozitë të re dhe gjej kandidatë
+                    që përputhen me kërkesat e kompanisë.
+                </p>
+            </div>
+        </header>
+
+        <section class="create-job-container">
+
+            <div class="create-job-heading">
+                <h2>Të dhënat e pozitës</h2>
+                <p>
+                    Plotëso të gjitha fushat për të publikuar
+                    vendin e ri të punës.
+                </p>
+            </div>
+
+            <form method="POST" class="create-job-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="create-job-field">
+                    <label for="{{ form.title.id_for_label }}">
+                        Titulli i pozitës
+                    </label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+
+                <div class="create-job-field">
+                    <label for="{{ form.description.id_for_label }}">
+                        Përshkrimi i pozitës
+                    </label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+                <div class="create-job-field">
+                    <label for="{{ form.location.id_for_label }}">
+                        Lokacioni
+                    </label>
+                    {{ form.location }}
+                    {{ form.location.errors }}
+                </div>
+
+                <div class="create-job-field">
+                    <label for="{{ form.employment_type.id_for_label }}">
+                        Lloji i punës
+                    </label>
+                    {{ form.employment_type }}
+                    {{ form.employment_type.errors }}
+                </div>
+
+                <div class="create-job-field">
+                    <label for="{{ form.required_skills.id_for_label }}">
+                        Aftësitë e kërkuara
+                    </label>
+                    {{ form.required_skills }}
+
+                    <small>
+                        Shkruaji aftësitë të ndara me presje.
+                        Shembull: Python, Django, React, Git.
+                    </small>
+
+                    {{ form.required_skills.errors }}
+                </div>
+
+                <div class="create-job-actions">
+                    <a href="{% url 'company_dashboard' %}"
+                       class="dashboard-secondary-btn">
+                        Anulo
+                    </a>
+
+                    <button type="submit"
+                            class="dashboard-primary-btn">
+                        Publiko vendin e punës
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>© 2026 CareerAI. Të gjitha të drejtat e rezervuara.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+{% endblock %}

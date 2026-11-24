@@ -139,3 +139,82 @@ class Notification(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Application(models.Model):
+    class EmailStatus(models.TextChoices):
+        PENDING = 'pending', 'Në pritje'
+        SENT = 'sent', 'Dërguar'
+        FAILED = 'failed', 'Dështoi'
+
+    candidate = models.ForeignKey(
+        CandidateProfile,
+        on_delete=models.CASCADE,
+        related_name='applications'
+    )
+    job = models.ForeignKey(
+        Job,
+        on_delete=models.CASCADE,
+        related_name='applications'
+    )
+    cv = models.ForeignKey(
+        CV,
+        on_delete=models.CASCADE,
+        related_name='applications'
+    )
+    email_status = models.CharField(
+        max_length=20,
+        choices=EmailStatus.choices,
+        default=EmailStatus.PENDING
+    )
+    applied_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['candidate', 'job'],
+                name='unique_candidate_job_application'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.candidate.full_name} - {self.job.title}"
+
+
+class JobMatchDelivery(models.Model):
+    class DeliveryStatus(models.TextChoices):
+        PENDING = 'pending', 'Në pritje'
+        SENT = 'sent', 'Dërguar'
+        FAILED = 'failed', 'Dështoi'
+
+    match = models.ForeignKey(
+        JobMatch,
+        on_delete=models.CASCADE,
+        related_name='deliveries'
+    )
+    cv = models.ForeignKey(
+        CV,
+        on_delete=models.CASCADE,
+        related_name='job_deliveries'
+    )
+    delivery_status = models.CharField(
+        max_length=20,
+        choices=DeliveryStatus.choices,
+        default=DeliveryStatus.PENDING
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Job Match Delivery'
+        verbose_name_plural = 'Job Match Deliveries'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['match', 'cv'],
+                name='unique_match_cv_delivery'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.match} - {self.cv}"

@@ -1,0 +1,199 @@
+
+{% extends 'base.html' %}
+
+{% block title %}CareerAI - Gjej mundësinë tënde{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-content">
+
+        <div class="hero-text">
+
+            <span class="hero-badge">
+                ✦ Platformë inteligjente për punësim
+            </span>
+
+            <h1>
+                Gjej mundësinë tënde të radhës me
+                <span>inteligjencë artificiale.</span>
+            </h1>
+
+            <p>
+                Ngarko CV-në, zbulo aftësitë e tua dhe gjej vendet e punës
+                që përputhen me profilin tënd profesional.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{% url 'candidate_register' %}" class="btn btn-primary">
+                    Regjistrohu si kandidat →
+                </a>
+
+                <a href="{% url 'company_register' %}" class="btn btn-outline">
+                    Regjistrohu si kompani
+                </a>
+
+            </div>
+
+            <div class="hero-login">
+                <span>Ke tashmë llogari?</span>
+
+                <a href="{% url 'candidate_login' %}">
+                    Kyçu si kandidat
+                </a>
+
+                <span>ose</span>
+
+                <a href="{% url 'company_login' %}">
+                    Kyçu si kompani
+                </a>
+            </div>
+
+            <div class="hero-note">
+                ✓ Analizë e CV-së
+                <span>✓</span> Përputhje inteligjente
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="visual-card">
+
+                <div class="visual-icon">✦</div>
+
+                <h3>Analiza e CV-së</h3>
+
+                <p>
+                    Sistemi identifikon aftësitë dhe përvojën tënde.
+                </p>
+
+                <div class="skill">
+                    <span>Python</span>
+                    <span class="skill-tag">Aftësi e identifikuar</span>
+                </div>
+
+                <div class="skill">
+                    <span>Django</span>
+                    <span class="skill-tag">Aftësi e identifikuar</span>
+                </div>
+
+                <div class="match-box">
+                    <strong>AI Matching</strong>
+                    <p>
+                        Zbulimi i mundësive të përshtatshme të punës.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<section class="features" id="about">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <span>Çfarë ofron platforma?</span>
+
+            <h2>Një mënyrë më inteligjente për punësim</h2>
+
+            <p>
+                Teknologjia dhe mundësitë profesionale në një platformë të vetme.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="card feature-card">
+                <div class="feature-icon">📄</div>
+
+                <h3>Analiza e CV-së</h3>
+
+                <p>
+                    Ngarko CV-në dhe sistemi identifikon automatikisht
+                    aftësitë e tua profesionale.
+                </p>
+            </div>
+
+            <div class="card feature-card">
+                <div class="feature-icon">✦</div>
+
+                <h3>Përputhje me AI</h3>
+
+                <p>
+                    Krahasimi i aftësive të tua me kërkesat e vendeve
+                    të ndryshme të punës.
+                </p>
+            </div>
+
+            <div class="card feature-card">
+                <div class="feature-icon">✉</div>
+
+                <h3>Aplikim automatik</h3>
+
+                <p>
+                    CV-ja u dërgohet kompanive kur sistemi identifikon
+                    përputhje me pozitat e tyre.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="how-it-works" id="how-it-works">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <span>Proces i thjeshtë</span>
+
+            <h2>Si funksionon CareerAI?</h2>
+        </div>
+
+        <div class="steps">
+
+            <div class="step">
+                <span>01</span>
+
+                <h3>Krijo profilin</h3>
+
+                <p>
+                    Regjistrohu dhe plotëso të dhënat profesionale.
+                </p>
+            </div>
+
+            <div class="step">
+                <span>02</span>
+
+                <h3>Ngarko CV-në</h3>
+
+                <p>
+                    Sistemi analizon dokumentin dhe identifikon aftësitë.
+                </p>
+            </div>
+
+            <div class="step">
+                <span>03</span>
+
+                <h3>Gjej mundësi</h3>
+
+                <p>
+                    Sistemi kërkon përputhje dhe dërgon CV-në te kompanitë.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
